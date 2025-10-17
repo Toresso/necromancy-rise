@@ -1,0 +1,35 @@
+{
+    "version": 1,
+    "name": "SummonInput",
+    "maps": [
+        {
+            "name": "Summon",
+            "id": "3757af73-7b4a-4932-b823-563370baa895",
+            "actions": [
+                {
+                    "name": "New action",
+                    "type": "Button",
+                    "id": "460d5430-668e-4fcc-aac6-05a89a8842be",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "b02a44b8-e24f-4da0-81d4-18700efcca2e",
+                    "path": "<Keyboard>/space",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "New action",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        }
+    ],
+    "controlSchemes": []
+}
