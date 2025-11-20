@@ -14,9 +14,10 @@ GameObject:
   - component: {fileID: 607730119065985007}
   - component: {fileID: 1256555467289073953}
   - component: {fileID: 5508549401911637688}
+  - component: {fileID: 2765198320159377232}
   m_Layer: 0
   m_Name: Skeleton
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -148,8 +149,30 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 53da64e142c0c486babea36c283e0f50, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  moveSpeed: 1.5
-  lifeTime: 20
-  boundaryX: 10
-  boundaryZ: 10
-  enemyDetectionRadius: 5
+  config: {fileID: 11400000, guid: 03782ec1a9e54483581f0d744adf6904, type: 2}
+  agent: {fileID: 0}
+  animator: {fileID: 0}
+  stats:
+    moveSpeed: 0
+    acceleration: 0
+    angularSpeed: 0
+    stoppingDistance: 0
+    meleeRange: 0
+    attackRate: 0
+    attackDamage: 0
+    hitRadius: 0
+    aggroRadius: 0
+    repathInterval: 0
+--- !u!114 &2765198320159377232
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3742329421444946973}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e8335ffa841d43f58fcf01763d70eba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  team: 3

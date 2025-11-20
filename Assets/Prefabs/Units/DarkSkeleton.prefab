@@ -14,9 +14,11 @@ GameObject:
   - component: {fileID: 607730119065985007}
   - component: {fileID: 1256555467289073953}
   - component: {fileID: 5508549401911637688}
+  - component: {fileID: 2765198320159377232}
+  - component: {fileID: -1041985638797308088}
   m_Layer: 0
   m_Name: DarkSkeleton
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -148,12 +150,52 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 53da64e142c0c486babea36c283e0f50, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  moveSpeed: 1.5
-  lifeTime: 0
-  boundaryX: 10
-  boundaryZ: 10
-  enemyDetectionRadius: 10
-  attackCooldown: 1
-  maxHealth: 20
-  currentHealth: 0
-  damage: 15
+  config: {fileID: 11400000, guid: 8461bebb775384cc3be33da81f464639, type: 2}
+  agent: {fileID: 0}
+  animator: {fileID: 0}
+  stats:
+    moveSpeed: 0
+    acceleration: 0
+    angularSpeed: 0
+    stoppingDistance: 0
+    meleeRange: 0
+    attackRate: 0
+    attackDamage: 0
+    hitRadius: 0
+    aggroRadius: 0
+    repathInterval: 0
+--- !u!114 &2765198320159377232
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3742329421444946973}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8e8335ffa841d43f58fcf01763d70eba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  team: 3
+--- !u!195 &-1041985638797308088
+NavMeshAgent:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3742329421444946973}
+  m_Enabled: 0
+  m_AgentTypeID: 0
+  m_Radius: 0.5
+  m_Speed: 3.5
+  m_Acceleration: 8
+  avoidancePriority: 50
+  m_AngularSpeed: 120
+  m_StoppingDistance: 0
+  m_AutoTraverseOffMeshLink: 1
+  m_AutoBraking: 1
+  m_AutoRepath: 1
+  m_Height: 1
+  m_BaseOffset: 1
+  m_WalkableMask: 4294967295
+  m_ObstacleAvoidanceType: 4

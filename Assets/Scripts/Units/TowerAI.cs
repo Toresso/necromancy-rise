@@ -1,65 +1,27 @@
 using UnityEngine;
 
-public class TowerAI : BaseAI
+public class TowerAI : MonoBehaviour
 {
-    public float attackRange = 5f;
-    public float attackCooldown = 2f;
-    public ParticleSystem attackEffect;
-    private float lastAttackTime;
+    public float range = 8f;
+    public float shotsPerSecond = 1.0f;
+    public float damagePerShot = 6f;
+    private float cd;
 
+    private void OnEnable() => GameEvents.AiTick += OnAiTick;
+    private void OnDisable() => GameEvents.AiTick -= OnAiTick;
 
-    void Start()
+    private void OnAiTick(float dt)
     {
-        StartBase(); // Инициализация HP
-        lastAttackTime = Time.time;
-        Debug.Log("Tower initialized at: " + transform.position + ", Health: " + currentHealth);
-    }
+        cd -= dt;
+        if (cd > 0) return;
 
-    void Update()
-    {
-        GameObject nearestEnemy = FindNearestEnemy();
-        if (nearestEnemy != null && Time.time >= lastAttackTime + attackCooldown)
-        {
-            EnemyAI enemyAI = nearestEnemy.GetComponent<EnemyAI>();
-            if (enemyAI != null)
-            {
-                enemyAI.TakeDamage(damage);
-                lastAttackTime = Time.time;
-                Debug.Log("Tower dealt " + damage + " damage to enemy at: " + nearestEnemy.transform.position);
-                if (attackEffect != null)
-                {
-                    attackEffect.Play();
-                }
-            }
-        }
-    }
+        var target = UnitManager.Instance ?
+            UnitManager.Instance.GetNearestEnemyInRange(transform.position, range) : null;
+        if (!target) return;
 
-    public override void TakeDamage(float damage)
-    {
-        currentHealth = Mathf.Max(0f, currentHealth - damage);
-        Debug.Log("Tower took damage: " + damage + ", Current health: " + currentHealth);
-        if (currentHealth <= 0)
-        {
-            Debug.Log("Tower destroyed at: " + transform.position);
-            Destroy(gameObject);
-        }
-    }
+        var h = target.GetComponent<Health>();
+        if (h) h.ApplyDamage(damagePerShot, this);
 
-    private GameObject FindNearestEnemy()
-    {
-        GameObject[] enemies = GameObject.FindGameObjectsWithTag("Enemy");
-        GameObject nearest = null;
-        float minDistance = attackRange;
-
-        foreach (GameObject enemy in enemies)
-        {
-            float distance = Vector3.Distance(transform.position, enemy.transform.position);
-            if (distance < minDistance)
-            {
-                minDistance = distance;
-                nearest = enemy;
-            }
-        }
-        return nearest;
+        cd = 1f / Mathf.Max(0.01f, shotsPerSecond);
     }
 }

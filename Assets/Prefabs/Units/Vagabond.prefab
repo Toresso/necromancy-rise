@@ -16,7 +16,7 @@ GameObject:
   - component: {fileID: 6399972825311317132}
   - component: {fileID: 362417214516435909}
   m_Layer: 0
-  m_Name: Enemy
+  m_Name: Vagabond
   m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -170,15 +170,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fd14c0a08fed74d9f81c29c823193c96, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  attackRange: 2
-  damage: 5
-  attackCooldown: 1
-  moveSpeed: 1
-  lifeTime: 30
+  config: {fileID: 11400000, guid: 2b4faff23662e4262ba0a1f5e2daeda3, type: 2}
+  currentHealth: 0
   boundaryX: 10
   boundaryZ: 10
-  altarTarget: {fileID: 0}
-  maxHealth: 20
-  currentHealth: 0
-  damageToAltar: 10
-  deathEnergySystem: {fileID: 0}
+  energyReward: 10
+  bonesReward: 5

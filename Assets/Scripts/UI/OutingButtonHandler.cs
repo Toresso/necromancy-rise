@@ -2,18 +2,13 @@ using UnityEngine;
 
 public class OutingButtonHandler : MonoBehaviour
 {
-    public DeathEnergySystem deathEnergySystem; // Ссылка на систему энергии
-
-    public void OnOutingButtonClicked()
+    public void OnClickOuting()
     {
-        if (deathEnergySystem != null)
+        if (!RaidSystem.Instance)
         {
-            deathEnergySystem.PerformOuting();
-            Debug.Log("Outing button clicked!");
+            Debug.LogError("[OutingButtonHandler] RaidSystem.Instance not found");
+            return;
         }
-        else
-        {
-            Debug.LogWarning("DeathEnergySystem не привязан!");
-        }
+        RaidSystem.Instance.StartRaid();
     }
 }

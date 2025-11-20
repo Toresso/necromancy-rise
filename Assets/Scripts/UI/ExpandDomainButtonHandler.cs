@@ -2,18 +2,13 @@ using UnityEngine;
 
 public class ExpandDomainButtonHandler : MonoBehaviour
 {
-    public DomainManager domainManager; // Ссылка на домен
-
-    public void OnExpandDomainClicked()
+    public void OnClickExpand()
     {
-        if (domainManager != null)
+        if (!DomainManager.Instance)
         {
-            domainManager.ExpandDomain();
-            Debug.Log("Expand Domain button clicked!");
+            Debug.LogError("[ExpandDomainButtonHandler] DomainManager.Instance not found");
+            return;
         }
-        else
-        {
-            Debug.LogWarning("DomainManager не привязан!");
-        }
+        DomainManager.Instance.ExpandDomain();
     }
 }

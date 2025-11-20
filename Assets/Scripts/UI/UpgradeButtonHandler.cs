@@ -2,18 +2,20 @@ using UnityEngine;
 
 public class UpgradeButtonHandler : MonoBehaviour
 {
-    public DeathEnergySystem deathEnergySystem; // Ссылка на систему энергии
-
-    public void OnUpgradeButtonClicked()
+    public void OnClickUpgradeAltar()
     {
-        if (deathEnergySystem != null)
+        var res = DeathEnergySystem.Instance;
+        if (!res)
         {
-            deathEnergySystem.UpgradeAltar();
-            Debug.Log("Upgrade button clicked!");
+            Debug.LogError("[UpgradeButtonHandler] DeathEnergySystem.Instance not found");
+            return;
         }
-        else
+
+        bool ok = res.UpgradeAltar();
+        if (!ok)
         {
-            Debug.LogWarning("DeathEnergySystem не привязан к UpgradeButtonHandler!");
+            // тут можно показать тост «не хватает энергии»
+            Debug.Log("[UpgradeButtonHandler] Not enough energy for altar upgrade");
         }
     }
 }

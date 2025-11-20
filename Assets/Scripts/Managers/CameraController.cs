@@ -1,31 +1,53 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public class CameraController : MonoBehaviour
 {
-    public float moveSpeed = 5f; // Скорость WASD
-    public float dragSpeed = 2f; // Скорость перетаскивания
+    public Transform pivot;
+    public float moveSpeed = 18f;
+    public float edgeSize = 12f;     // панорамирование по краям экрана
+    public float zoomSpeed = 240f;
+    public float rotSpeed = 120f;
 
-    private Vector3 dragOrigin;
+    public float minY = 6f;
+    public float maxY = 60f;
 
-    void Update()
+    private void Reset()
     {
-        // WASD движение
-        float horizontal = Input.GetAxis("Horizontal");
-        float vertical = Input.GetAxis("Vertical");
-        Vector3 move = new Vector3(horizontal, 0, vertical) * moveSpeed * Time.deltaTime;
-        transform.Translate(move, Space.World);
+        if (!pivot) pivot = transform;
+    }
 
-        // Перетаскивание мышью
-        if (Input.GetMouseButtonDown(0))
+    private void Update()
+    {
+        if (!pivot) pivot = transform;
+        if (EventSystem.current && EventSystem.current.IsPointerOverGameObject()) { /* игнор ввода над UI */ }
+
+        Vector3 input = new Vector3(Input.GetAxisRaw("Horizontal"), 0, Input.GetAxisRaw("Vertical"));
+
+        // панорамирование по краю
+        var mp = Input.mousePosition;
+        if (mp.x <= edgeSize) input.x -= 1;
+        else if (mp.x >= Screen.width - edgeSize) input.x += 1;
+        if (mp.y <= edgeSize) input.z -= 1;
+        else if (mp.y >= Screen.height - edgeSize) input.z += 1;
+
+        Vector3 move = Vector3.ClampMagnitude(input, 1f) * moveSpeed * Time.deltaTime;
+        pivot.position += Quaternion.Euler(0, pivot.eulerAngles.y, 0) * move;
+
+        // поворот
+        if (Input.GetMouseButton(2)) // средняя кнопка
         {
-            dragOrigin = Input.mousePosition;
-            return;
+            float dx = Input.GetAxis("Mouse X");
+            pivot.Rotate(0, dx * rotSpeed * Time.deltaTime, 0, Space.World);
         }
-        if (Input.GetMouseButton(0))
+
+        // зум колесиком
+        float scroll = Input.mouseScrollDelta.y;
+        if (Mathf.Abs(scroll) > 0.01f)
         {
-            Vector3 pos = Camera.main.ScreenToViewportPoint(Input.mousePosition - dragOrigin);
-            Vector3 moveDrag = new Vector3(-pos.x * dragSpeed, 0, -pos.y * dragSpeed);
-            transform.Translate(moveDrag, Space.World);
+            Vector3 p = pivot.position;
+            p.y = Mathf.Clamp(p.y - scroll * zoomSpeed * Time.deltaTime, minY, maxY);
+            pivot.position = p;
         }
     }
 }

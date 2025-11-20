@@ -170,14 +170,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fd14c0a08fed74d9f81c29c823193c96, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxHealth: 30
+  config: {fileID: 11400000, guid: c97afb3bff8814c51bb9ba4b7d34724a, type: 2}
   currentHealth: 0
-  damage: 10
-  moveSpeed: 0.8
   boundaryX: 10
   boundaryZ: 10
-  attackRange: 2
-  attackCooldown: 1
-  altarTarget: {fileID: 0}
   energyReward: 10
   bonesReward: 5

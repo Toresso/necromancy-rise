@@ -25,7 +25,6 @@ public class GameManager : MonoBehaviour
             if (enemySpawner != null)
             {
                 enemySpawner.IncreaseIrritation();
-                Debug.Log("GameManager: Irritation increased to: " + enemySpawner.irritationLevel);
             }
             else
             {

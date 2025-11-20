@@ -1,146 +1,73 @@
 using UnityEngine;
-using TMPro;
 
 public class DeathEnergySystem : MonoBehaviour
 {
-    //Параметры энергии
-    public float generationRate = 2f; // Базовая скорость генерации (единиц/сек)
-    public float generationMultiplier = 1f; // Множитель от апгрейдов
-    //Параметры апгрейда алтаря
-    public float upgradeCost = 50f; // Стоимость апгрейда
-    public float generationIncrease = 0.5f; // Увеличение генерации за апгрейд
-    public float summonCostReduction = 1f; // Уменьшение стоимости призыва
-    private int upgradeLevel = 0; // Уровень апгрейда
-    //Параметры вылазок
-    public float outingCost = 30f; // Стоимость вылазки
-    public float rareResourcesGain = 5f; // Получение ресурсов за вылазку
-    //Ресурсы
-    public float currentEnergy = 10f; // Начальная энергия
-    public float rareResources = 0f; // Редкие ресурсы
-    public float bones = 0f; // кости
+    public static DeathEnergySystem Instance;
 
-    public TMP_Text energyText; // UI текст для энергии
-    public TMP_Text rareResourcesText; // UI текст для ресурсов
-    public TMP_Text bonesText; // UI текст для костей
+    [Header("Resources")]
+    [SerializeField] private int deathEnergy = 100;
+    [SerializeField] private int bones = 20;
 
-    public bool PerformOuting()
+    [Header("Passive income")]
+    [SerializeField] private float energyPerSecond = 1f;
+    private float _acc;
+
+    [Header("Altar Upgrade")]
+    [SerializeField] private int altarLevel = 1;
+    [SerializeField] private int altarUpgradeBaseCost = 50;
+    [SerializeField] private float altarUpgradeCostGrowth = 1.6f;
+    [SerializeField] private float energyPerSecondPerLevel = 0.5f;
+
+    private void Awake()
     {
-        if (currentEnergy >= outingCost)
+        if (Instance && Instance != this) { Destroy(gameObject); return; }
+        Instance = this;
+    }
+
+    private void OnEnable()  { GameEvents.AiTick += OnTick; }
+    private void OnDisable() { GameEvents.AiTick -= OnTick; }
+
+    private void OnTick(float dt)
+    {
+        _acc += dt * energyPerSecond;
+        if (_acc >= 1f)
         {
-            currentEnergy -= outingCost;
-            // Трата тёмного скелета
-            SkeletonAI[] skeletons = FindObjectsOfType<SkeletonAI>();
-            SkeletonAI darkSkeleton = null;
-            foreach (SkeletonAI skeleton in skeletons)
-            {
-                if (skeleton.maxHealth == 20f) // Тёмный скелет
-                {
-                    darkSkeleton = skeleton;
-                    break;
-                }
-            }
-            if (darkSkeleton != null)
-            {
-                Destroy(darkSkeleton.gameObject);
-                Debug.Log("Dark Skeleton sent on outing and lost.");
-            }
-            else
-            {
-                Debug.Log("No dark skeletons available for outing!");
-                return false;
-            }
-            // Шанс успеха
-            if (Random.Range(0f, 1f) <= 0.7f)
-            {
-                ApplyArtifactBuff();
-                rareResources+=10;
-                Debug.Log("Outing successful! Artifact gained.");
-            }
-            else
-            {
-                Debug.Log("Outing failed! No artifact.");
-            }
-            EnemySpawner spawner = FindObjectOfType<EnemySpawner>();
-            if (spawner != null)
-            {
-                spawner.IncreaseIrritation();
-            }
-            UpdateUI();
-            return true;
+            int add = Mathf.FloorToInt(_acc);
+            _acc -= add;
+            AddEnergy(add);
         }
-        Debug.Log("Not enough energy for outing! Current: " + currentEnergy);
-        return false;
     }
 
-    private void ApplyArtifactBuff()
+    public int GetEnergy() => deathEnergy;
+    public int GetBones()  => bones;
+
+    public void AddEnergy(int v) { if (v > 0) deathEnergy += v; }
+    public void AddBones(int v)  { if (v > 0) bones += v; }
+
+    public bool CanAfford(UnitConfig cfg)
     {
-        // Постоянный бафф: +1 к generationRate
-        generationRate += 1f;
-        Debug.Log("Artifact buff applied! New generation rate: " + generationRate);
+        if (!cfg) return false;
+        return deathEnergy >= cfg.deathEnergyCost && bones >= cfg.bonesCost;
     }
 
-
-    void Update()
+    public bool Spend(UnitConfig cfg)
     {
-        // Накопление энергии с учётом апгрейдов
-        currentEnergy += (generationRate * generationMultiplier) * Time.deltaTime;
-        UpdateUI();
+        if (!cfg) return false;
+        if (!CanAfford(cfg)) return false;
+        deathEnergy -= cfg.deathEnergyCost;
+        bones -= cfg.bonesCost;
+        return true;
     }
 
-    public bool SpendEnergy(float amount)
-    {
-        // Проверка и трата энергии
-        if (currentEnergy >= amount)
-        {
-            currentEnergy -= amount;
-            UpdateUI();
-            return true;
-        }
-        Debug.Log("Not enough energy! Current: " + currentEnergy);
-        return false;
-    }
-
+    // === НОРМАЛЬНЫЙ API ДЛЯ UI ===
     public bool UpgradeAltar()
     {
-        // Проверка и выполнение апгрейда
-        if (currentEnergy >= upgradeCost)
-        {
-            currentEnergy -= upgradeCost;
-            upgradeLevel++;
-            generationMultiplier += generationIncrease / generationRate; // Увеличиваем множитель
-            Altar altar = FindObjectOfType<Altar>();
-            if (altar != null)
-            {
-                altar.summonCost = Mathf.Max(1f, altar.summonCost - summonCostReduction);
-                Debug.Log("Altar upgraded! Level: " + upgradeLevel + ", Generation: " + (generationRate * generationMultiplier) + ", Summon Cost: " + altar.summonCost);
-            }
-            UpdateUI();
-            return true;
-        }
-        Debug.Log("Not enough energy for upgrade! Current: " + currentEnergy);
-        return false;
-    }
+        int cost = Mathf.RoundToInt(altarUpgradeBaseCost * Mathf.Pow(altarUpgradeCostGrowth, altarLevel - 1));
+        if (deathEnergy < cost) return false;
 
-    public void UpdateUI()
-    {
-        if (energyText != null)
-        {
-            energyText.text = "Death Energy: " + Mathf.FloorToInt(currentEnergy).ToString();
-        }
-        if (rareResourcesText != null)
-        {
-            rareResourcesText.text = "Rare Resources: " + Mathf.FloorToInt(rareResources).ToString();
-        }
-        if (bonesText != null)
-        {
-            bonesText.text = "Bones: " + Mathf.FloorToInt(bones).ToString();
-        }
-    }
-
-
-    public void TestMethod()
-    {
-        currentEnergy = currentEnergy + 10f;
-        UpdateUI();
+        deathEnergy -= cost;
+        altarLevel++;
+        energyPerSecond += energyPerSecondPerLevel;
+        return true;
     }
 }
